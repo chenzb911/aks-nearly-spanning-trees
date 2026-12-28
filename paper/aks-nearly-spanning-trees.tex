@@ -1,0 +1,984 @@
+% !TeX program = xelatex
+% Save as UTF-8 and run XeLaTeX twice. CTeX with Fandol fonts is required.
+% This document is self-contained. No external bibliography or figures.
+\documentclass[UTF8,scheme=plain,fontset=fandol,10pt,a4paper]{ctexart}
+\usepackage[left=24mm,right=24mm,top=23mm,bottom=22mm,headheight=15pt,headsep=7mm]{geometry}
+\usepackage{mathtools,amssymb,amsthm,needspace,fancyhdr,xcolor}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={稀疏随机图同时包含所有近生成有界度树（修订版）},
+  pdfauthor={Dongxiu Cai, Zhengbo Chen and Xiao-Dong Zhang},
+  pdfsubject={Alon、Krivelevich 和 Sudakov 近生成树普适性问题的候选证明},
+  bookmarksnumbered=true,bookmarksopen=true,bookmarksopenlevel=1}
+\definecolor{ink}{HTML}{153752}
+\definecolor{accent}{HTML}{12645D}
+\ctexset{
+  section={format=\color{ink}\Large\sffamily\bfseries,
+    beforeskip=15pt,afterskip=8pt},
+  subsection={format=\color{accent}\large\sffamily\bfseries,
+    beforeskip=11pt,afterskip=5pt},
+  paragraph={format=\color{ink}\sffamily\bfseries,
+    beforeskip=9pt,afterskip=-.55em}
+}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}{引理}
+\newtheorem{prop}{命题}
+\renewcommand{\proofname}{证明}
+\renewcommand{\refname}{参考文献}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\dd}{\mathrm{d}}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Sym}{Sym}
+\setlength{\emergencystretch}{1.8em}
+\allowdisplaybreaks[1]
+\setlength{\parindent}{2em}
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+\setlength{\parskip}{2pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}稀疏随机图中的近生成树}
+\fancyhead[R]{\small\color{accent}候选证明\quad /\quad 修订版}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\raggedbottom
+\title{稀疏随机图同时包含所有近生成有界度树}
+\author{Dongxiu Cai, Zhengbo Chen and Xiao-Dong Zhang}
+\date{}
+\begin{document}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\thispagestyle{plain}
+\begingroup\centering
+{\color{ink}\LARGE\bfseries 稀疏随机图同时包含所有近生成有界度树\par}
+\vspace{4pt}
+{\large 关于 Alon、Krivelevich 和 Sudakov 问题的候选证明\par}
+\vspace{6pt}
+{\large Dongxiu Cai, Zhengbo Chen and Xiao-Dong Zhang\textsuperscript{\(\ast\)}\par}
+\vspace{2pt}
+{\small School of Mathematical Sciences, MOE-LSC, SHL-MAC\par
+Shanghai Jiao Tong University, 800 Dongchuan Road, Shanghai 200240, P.R. China\par}
+\endgroup
+\setlength{\skip\footins}{12pt plus 2pt minus 1pt}
+{\renewcommand{\thefootnote}{\fnsymbol{footnote}}%
+\footnotetext[1]{Corresponding author. Email: \href{mailto:xiaodong@sjtu.edu.cn}{\texttt{xiaodong@sjtu.edu.cn}}.}}
+
+\section{问题与主要结论}
+
+设 \(G(n,p)\) 是在顶点集 \([n]=\{1,\ldots,n\}\) 上将每对不同顶点
+独立地以概率 \(p\) 连边得到的随机图。若一个图包含一族树中的每一棵
+作为子图，就称它对这族树具有普适性。不同的树可以使用不同的嵌入。
+本文研究的事件要求一次抽取的随机图同时满足全部嵌入要求。
+
+Alon、Krivelevich 和 Sudakov 在文献~\cite[第 6 节]{AKS} 中提出，
+对于固定的最大度上界 \(\Delta\) 和允许遗漏的顶点比例 \(\varepsilon\)，
+边概率取到绝对常数倍的 \(\Delta\log(1/\varepsilon)/n\) 是否已经足够。
+Montgomery~\cite[定理 1.4]{Mont} 给出的一个充分条件是
+\(np\ge (30\Delta/\varepsilon)\log(4e/\varepsilon)\)。
+本文给出下述结论的候选证明。所有对数均为自然对数。
+
+\begin{theorem}\label{thm:main}
+存在绝对常数 \(C>0\)，使对每个固定整数 \(\Delta\ge2\) 和
+固定实数 \(0<\varepsilon<1/2\)，若
+\[
+ np\ge C\Delta\log(1/\varepsilon),
+\]
+则当 \(n\to\infty\) 时，以概率趋于一，\(G(n,p)\) 同时包含所有
+至多 \(\lfloor(1-\varepsilon)n\rfloor\) 个顶点、最大度至多
+\(\Delta\) 的树。
+\end{theorem}
+
+下文先把问题转到每个顶点独立抽取固定数量出边的模型。在该模型中，
+我们给每棵树构造一个均值为一的有符号随机变量。若没有相应嵌入，
+则该变量必为零。把它按所用随机坐标数分解后，同一形状的有向森林
+对应同一随机函数，树的影响体现在森林的出现次数上。
+对于固定阶的主要贡献，只需考虑由有向路径组成的森林。
+最后利用可以延长一棵未嵌入的树这一事实，同时考察一个区间内的树阶，
+以解析函数的唯一性排除共同消失的可能。
+
+用 \(C_*\) 表示各处可以不同的绝对正常数。记
+\((a)_r=a(a-1)\cdots(a-r+1)\)，并约定 \((a)_0=1\)。
+所有高概率结论均在先固定参数、再令顶点数趋于无穷的意义下成立。
+
+\section{独立出边模型及其转移}
+
+对每个 \(x\in[n]\) 和 \(j\in[d]\)，独立抽取在 \([n]\) 上均匀的
+随机变量 \(X_{x,j}\)，得到弧 \(x\to X_{x,j}\)。
+用 \(X\) 表示这个随机数组，也称其为独立出边模型。
+称 \((x,j)\) 为一格，称固定 \(x\) 的 \(d\) 格为第 \(x\) 行。
+模型允许自环和重复的弧。把一棵有根树的边从父点指向子点。
+所需的有向嵌入是一个顶点单射，要求每条树弧在像中至少出现一次。
+
+\begin{prop}\label{prop:out}
+存在绝对常数 \(A\)，使对固定的整数 \(\Delta\ge2\)、
+实数 \(0<\eta<1/2\) 及整数
+\[
+ d\ge A\Delta L,\qquad L=1+\log(1/\eta),
+\]
+以高概率，独立出边模型同时包含每棵至多
+\(\lfloor(1-\eta)n\rfloor\) 个顶点、每点至多有 \(\Delta\) 个子点的外向有根树。
+\end{prop}
+
+\begin{proof}[由命题~\ref{prop:out} 推出定理~\ref{thm:main}]
+为区分母图与删点后图的阶数，本证明用 \(N\) 表示母图的阶数。
+取 \(\eta=\varepsilon/2\)，\(d=\lceil A\Delta(1+\log(1/\eta))\rceil\)，
+必要时增大 \(A\)。对每点 \(x\in[N]\)，独立抽取
+\(M_x\sim\operatorname{Pois}(8d)\)，并独立生成长度为 \(M_x\) 的表，
+各项均匀独立取自 \([N]\)，每一项 \(y\) 代表一条弧 \(x\to y\)。
+由 Poisson 分裂，各有序点对上的弧数是相互独立的
+\(\operatorname{Pois}(8d/N)\) 变量。忽略方向、删去自环并合并重边后，
+得到 \(G(N,1-e^{-16d/N})\)。由 \(\varepsilon<1/2\)，
+\(16d\le C\Delta\log(1/\varepsilon)\) 对适当的绝对常数 \(C\) 成立，
+故可通过独立补边把此图耦合为定理中 \(G(N,p)\) 的子图。
+
+从全体顶点开始，若当前集合中某点的表内仍指向当前集合的项不足
+\(d\) 个，则删去其中编号最小的一个点。计数时保留重数。
+记最终集合为 \(U\)，置 \(s=\lceil\varepsilon N/4\rceil\)。
+若删除了至少 \(s\) 个点，则前 \(s\) 个删点组成的集合 \(S\) 满足，
+其中每个点指向 \([N]\setminus S\) 的项均不足 \(d\) 个。
+对固定的 \(S\)，这些数相互独立，分布为
+\(\operatorname{Pois}(8d(1-s/N))\)，均值对充分大的 \(N\) 至少为
+\(6d\)。由 Poisson 下尾界，每个数不足 \(d\) 的概率至多为
+\(\exp(-(6d-d)^2/(12d))\le e^{-2d}\)。因此
+\[
+ \PP(N-|U|\ge s)\le\binom Ns e^{-2ds}
+ \le \bigl((4e/\varepsilon)e^{-2d}\bigr)^s=o(1).
+\]
+
+对每个 \(x\in U\)，按表中原有次序取最先指向 \(U\) 的 \(d\) 项。
+给定 \(U\) 时，这些项恰好相互独立且均匀取自 \(U\)。
+为此，固定可能的最终集合 \(U_0\)。给定所有表长、所有
+\(U_0\) 外各行的表、以及 \(U_0\) 内各行中哪些项落在 \(U_0\)
+和其他项的具体取值。尚未指定的项原本独立均匀取自 \(U_0\)。
+事件 \(U=U_0\) 仅由已给定的信息决定。事实上，若一次实现得到
+\(U_0\)，任意改变这些未指定项在 \(U_0\) 内的取值，各步的当前集合
+都仍包含 \(U_0\)，因此每次用于判断删除的计数不变。按删除顺序归纳，
+删点序列与停止时刻均不变。故条件化不影响这些项的联合均匀分布，
+而选取的位置已经确定。这就证明了所称的条件分布。
+
+以高概率 \(n=|U|\ge(1-\varepsilon/4)N\)，于是
+\((1-\eta)n\ge(1-\varepsilon)N\)。命题~\ref{prop:out} 的失败概率
+随 \(n\to\infty\) 趋于零，故在 \(n\ge(1-\varepsilon/4)N\) 的可能阶数上
+取上确界仍趋于零。给每棵树任选根，应用该命题后忽略方向即可。
+\end{proof}
+
+\section{树的有符号嵌入权重}
+
+以下在命题~\ref{prop:out} 的模型中工作，仍记其阶数为 \(n\)。
+为能比较不同阶的树，对所有阶数共用同一组参数。
+
+\subsection{秩和标签}
+
+为活跃秩和正权秩分别选取截断点
+\[
+ q=\lfloor(1-\eta/2)n\rfloor,\qquad
+ p_0=\lfloor(1-\eta/4)n\rfloor,\qquad
+ \gamma=(n-p_0)/n .
+\]
+当 \(n\) 充分大时，\(n/3\le q<p_0<n\)，
+\(p_0-q\ge\eta n/8\)，\(\eta/4\le\gamma\le\eta/2\)。
+对 \(j\in[n]\)，定义
+\begin{equation}\label{eq:w}
+ w_j=
+ \begin{cases}
+ \displaystyle\frac nq\sum_{i=1}^{\min(j,q)}\frac1{p_0-i+1},
+                  &1\le j\le p_0,\\[2mm]
+ 0,                &p_0<j\le n,
+ \end{cases}
+ \qquad
+ \tau_j=1-\gamma^{-1}\ind_{\{j>p_0\}} .
+\end{equation}
+称 \(1,\ldots,q\) 为活跃秩，\(q+1,\ldots,p_0\) 为其余正权秩，
+\(p_0+1,\ldots,n\) 为零权秩。取独立于 \(X\) 的均匀随机双射
+\(\rho:[n]\to[n]\)，把物理标签 \(x\) 的秩记为 \(\rho(x)\)。令
+\[
+ W(x)=w_{\rho(x)},\qquad U(x)=W(x)-1,\qquad \tau(x)=\tau_{\rho(x)}.
+\]
+交换求和次序得
+\(\sum_j w_j=(n/q)\sum_{i\le q}(p_0-i+1)/(p_0-i+1)=n\)，
+且 \(\sum_j\tau_j=0\)。记
+\(\langle f,g\rangle=n^{-1}\sum_{y=1}^n f(y)g(y)\)。
+对任一活跃标签 \(c\)，即 \(\rho(c)\le q\)，令
+\[
+ V_c(y)=n\ind_{\{y=c\}}-W(y).
+\]
+于是 \(U,V_c,\tau\) 各自均值为零，且逐点有 \(\tau V_c=V_c\)。
+后一个等式利用了零权标签不可能是指定目标 \(c\)。
+
+这种权重的作用可从两个目标看出。若 \(c_1,c_2\) 在活跃标签中均匀互异，
+把两个因子在同一个均匀标签 \(y\) 上相乘再取平均，点质量不能同时命中，故
+\[
+ \E[V_{c_1}(y)V_{c_2}(y)]
+ =\frac1n\sum_{j=1}^n w_j^2-\frac2q\sum_{j=1}^q w_j
+ =-\frac{w_q}{q}.
+\]
+末式来自 \(w_j^2-w_{j-1}^2\) 的望远镜求和，约定 \(w_0=0\)，仅在正权秩上展开。
+若另乘 \(\tau(y)\)，这个等式原样成立。后面的引理~\ref{lem:rank} 将这种抵消推广到任意个目标及任意坐标重合方式。
+
+取一棵阶数至多 \(q\) 的外向有根树 \(T\)，每点至多有 \(\Delta\) 个子点。
+给定 \(\rho\)，取从 \(V(T)\) 到活跃标签集合的均匀随机单射
+\(\sigma\)，条件于 \(\rho\) 与 \(X\) 独立。记 \(\mathcal C_x\)
+为所有从 \(x\) 出发的指定子点标签的集合，即
+\[
+ \mathcal C_x=\{\sigma(v): uv\in E(T),\
+                    u\text{ 为 }v\text{ 的父点},\ \sigma(u)=x\},
+ \qquad k_x=|\mathcal C_x|.
+\]
+不在 \(\sigma(V(T))\) 中的点也取 \(k_x=0\)。
+不同的 \(\mathcal C_x\) 两两不交，因为每个非根点恰有一个父点。
+给定若干树点的像后，\(\rho\) 的条件分布仅要求这些像获得活跃秩。
+其余树点的像在剩余活跃位置上无放回均匀抽取。
+这是因为指定 \(b\) 个互异的像在秩满足条件时恰有概率 \(1/(q)_b\)。
+
+\subsection{行多项式}
+
+选取截断参数 \(D\) 及行多项式的次数上界 \(B_*\)
+\[
+ D=\Delta+\lceil\log(1/\gamma)\rceil,\qquad B_*=D+\Delta-1.
+\]
+由参数选择，\(D\ge3\) 且 \(B_*\le C_*(\Delta+L)\)。
+取命题中的 \(A\) 足够大，以下均有 \(d\ge B_*\)。
+定义多项式和系数
+\begin{equation}\label{eq:coeff}
+ \begin{split}
+ 1+R(a)&=(1+a)^\Delta
+      \sum_{j=0}^{D-1}(-1)^j\binom{\Delta+j-1}{j}a^j,\\
+ c_{t,f}&=[a^f]\frac{1+R(a)}{(1+a)^t}
+       \qquad(0\le t\le\Delta,\ f\ge0).
+ \end{split}
+\end{equation}
+展开 \((1+a)^{-\Delta}\) 即知 \(a^D\) 整除 \(R(a)\)，
+且 \(1+R(a)\) 可被 \((1+a)^\Delta\) 整除。因此
+\(c_{0,0}=1\)，当 \(0<f<D\) 时 \(c_{0,f}=0\)，
+当 \(t+f>B_*\) 时 \(c_{t,f}=0\)。
+还有一致估计 \(\abs{c_{t,f}}\le C_*^{t+f}\)。
+事实上对 \(f<D,\ t\ge1\) 取 \((1+a)^{-t}\) 的系数即可。
+对 \(f\ge D\)，把 \((1+a)^{\Delta-t}\) 与截断多项式相乘，
+每个二项式系数以二的上标次幂估计，再用 \(\Delta\le D\le f\)
+便得到该界。
+
+对均值为零的试探函数 \(g\) 记 \(a=\langle U,g\rangle\)，
+\(A_c=\langle V_c,g\rangle=g(c)-a\)。在第 \(x\) 行使用
+\begin{equation}\label{eq:poly}
+ \begin{split}
+ \mathcal P_x(g)
+ &=
+ \begin{cases}
+ \displaystyle\frac{1+R(a)}{(1+a)^{k_x}}
+          \prod_{c\in\mathcal C_x}(1+g(c)), & \rho(x)\le p_0,\\[2mm]
+ 1+\tau(x) R(a),& \rho(x)>p_0,
+ \end{cases}\\
+ &=1+\tau(x)R(a)
+   +\sum_{\varnothing\ne S\subseteq\mathcal C_x}
+         \sum_{f\ge0}c_{|S|,f}\,a^f\prod_{c\in S} A_c .
+ \end{split}
+\end{equation}
+分式均表示已约分的多项式，包括 \(a=-1\) 的情形。
+第二行由 \(1+g(c)=1+a+A_c\) 展开，利用零权行上
+\(\mathcal C_x=\varnothing\)。每个行多项式的常数项为一，
+次数至多 \(B_*\)。特别地，没有选取任何对比因子 \(A_c\)
+时的非常数部分统一为 \(\tau(x)R(a)\)，与该行实际子点数无关。
+
+\subsection{由多项式恢复格子上的函数}
+
+对每个 \(x\)，存在唯一的实值对称函数 \(K_x:[n]^d\to\mathbb R\)
+满足
+\[
+ \E_{Z}\left[K_x(Z_1,\ldots,Z_d)\prod_{j=1}^d(1+g(Z_j))\right]
+ =\mathcal P_x(g)
+\]
+对全部零均值 \(g\) 成立。这里 \(Z_1,\ldots,Z_d\) 独立均匀取自
+\([n]\)，而 \(\rho,\sigma\) 暂时固定。为证明此事，对任意函数 \(h\)
+写 \(\bar h=n^{-1}\sum_y h(y)\)，并将
+\[
+ \Phi_x(h)=\bar h^{\,d}\mathcal P_x(h/\bar h-1)
+\]
+按次数展开成 \(h(1),\ldots,h(n)\) 的 \(d\) 次齐次多项式。
+因 \(\deg\mathcal P_x\le d\)，该展开在 \(\bar h=0\) 时亦有意义。
+唯一地按对称系数写为
+\[
+ \Phi_x(h)=n^{-d}\sum_{\mathbf z\in[n]^d}
+                   K_x(\mathbf z)\prod_{j=1}^d h(z_j).
+\]
+具体地，每个单项式的系数乘 \(n^d\)，再均分给具有相同重数的
+全部有序元组，即给出 \(K_x\)。取 \(h=1+g\) 得到所需恒等式。
+反过来，此恒等式由齐次性决定 \(\bar h\ne0\) 时的全部值，
+从而唯一确定多项式及其对称系数。
+
+若 \(k_x>0\)，由 \eqref{eq:poly} 有
+\[
+ \Phi_x(h)=\prod_{c\in\mathcal C_x}h(c)\,
+ \sum_{f=0}^{B_*-k_x}c_{k_x,f}\,
+             \bar h^{\,d-k_x-f}\langle U,h\rangle^f .
+\]
+故每个非零单项式都含有全部指定目标的因子。
+特别地，若 \(K_x(\mathbf z)\ne0\)，则每个 \(c\in\mathcal C_x\)
+都至少在 \(\mathbf z\) 中出现一次。
+
+定义随机变量
+\begin{equation}\label{eq:Y}
+ Y_T(X)=\E_{\rho,\sigma}\prod_{x=1}^n K_x(X_{x,1},\ldots,X_{x,d}).
+\end{equation}
+由于 \(g=0\) 时 \(\mathcal P_x(0)=1\)，每个行函数在独立均匀输入下
+均值为一。给定 \(\rho,\sigma\) 后各行独立，因此 \(\E_XY_T=1\)。
+若 \(Y_T(X)\ne0\)，至少有一组 \(\rho,\sigma\) 使乘积不为零。
+这时全部指定目标都出现在对应的行里，故 \(\sigma\) 给出 \(T\)
+的有向嵌入。此结论只使用非零性，未要求行函数非负。
+
+\subsection{行函数的对称化展开}
+
+记 \(\Sym\) 为所有坐标置换的平均。张量的 \(L^2\) 范数取均匀乘积测度。对 \(1\le r\le d\)，令
+\[
+ \begin{split}
+ K_{x,r}=\binom dr^{-1}\Bigg(&\tau(x)c_{0,r}U^{\otimes r}\\
+ &+\sum_{\substack{\varnothing\ne S\subseteq\mathcal C_x\\ |S|\le r}}
+ c_{|S|,r-|S|}\,
+ \Sym\left(\bigotimes_{c\in S} V_c\otimes
+                  U^{\otimes(r-|S|)}\right)\Bigg).
+ \end{split}
+\]
+于是行函数有如下分解
+\begin{equation}\label{eq:row}
+ K_x(\mathbf z)=1+\sum_{r=1}^d\ \sum_{\substack{I\subseteq[d]\\ |I|=r}}
+                     K_{x,r}((z_j)_{j\in I}).
+\end{equation}
+事实上右侧对称，每个非常数项在其任一坐标上求平均都为零。
+与 \(\prod_j(1+g(Z_j))\) 相乘再取期望时，每个大小为 \(r\) 的位置集
+给出 \(\langle K_{x,r},g^{\otimes r}\rangle\)。
+这些位置集的数目为 \(\binom dr\)，恰好抵消分母，
+由 \eqref{eq:poly} 及唯一性得到等式。
+
+在 \eqref{eq:row} 的展开中，称选取了对比因子 \(V_c\) 的行为主行，
+称选取了非常数项却没有对比因子的行为被动行。
+被动行至少占用 \(D\) 个格子。
+\section{随机秩下的张量估计}
+
+本节把带 \(V_c\) 的位置称为对比坐标，把带 \(U\) 或 \(W\) 的位置称为普通坐标。
+引理中 \(B\) 是已指定的主行标签集，\(H\) 是选定的被动行标签集。
+先固定这两个集合再取平均。下式中 \(L\) 的幂只取决于对比坐标数 \(s\)。
+
+\begin{lemma}\label{lem:rank}
+设 \(B,H\subseteq[n]\) 不交，\(|B|=b,\ |H|=z\)。
+在均匀秩双射 \(\rho\) 下，条件化 \(B\) 中全部标签获活跃秩，
+即 \(\rho(B)\subseteq[q]\)。给定 \(\rho\)，从 \(B\) 外的
+\(q-b\) 个活跃标签中均匀无放回地选取有序的 \(c_1,\ldots,c_s\)，
+其中 \(s\le q-b\)。对 \(H\) 中的标签不作类型限制，允许 \(c_i\in H\)。
+预先给定 \(G_j\in\{U,W\}\) 的类别，\(1\le j\le h\)。
+设 \(m=b+s+z+h\ge1\)。在每个坐标独立均匀取值于 \([n]\) 的概率测度下，
+对固定的 \(\eta\) 和充分大的 \(n\)，一致地有
+\begin{equation}\label{eq:rank}
+ \left\|\E\left[
+  \prod_{x\in H}\tau(x)
+  \bigotimes_{i=1}^{s} V_{c_i}
+  \otimes\bigotimes_{j=1}^{h}G_j\right]\right\|_{2}
+ \le C_*^m\gamma^{-z} L^{s/2}(m/n)^{(s+z)/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+记左边取范数前的均值张量为 \(T\)。以下先控制秩矩，再按坐标标签的重合方式分块求和。
+
+\paragraph{秩矩与大次数情形。}
+记 \(J\) 为均匀秩，设 \(w_0=0\)。
+对 \(1\le j\le p_0\)，由定义
+\[
+ w_j=\frac nq\sum_{i=1}^{\min(j,q)}\frac1{p_0-i+1}
+ \le 3\bigl(1+\log(p_0/(p_0-j+1))\bigr).
+\]
+其余秩上 \(w_j=0\)，又因 \(p_0-q\ge\eta n/8\)，有 \(\max_j w_j\le C_*L\)。
+把递减函数 \(\log^a(1/t)\) 的右端和与其在 \((0,1)\) 上的积分 \(a!\) 比较，
+得到 \(\E(1+w_J)^a\le C_*^a a!\) 对每个整数 \(a\ge1\) 成立。特别地，
+\begin{equation}\label{eq:rank-extra}
+ \|(1+w_J)^{k+1}\|_2\le A_k,\qquad
+ A_k=C_*^{k+1}L^{k/2}\sqrt{k!}\quad(k\ge0).
+\end{equation}
+事实上，在 \(2k+2\) 次幂中，对 \(k\) 次幂使用上确界，对其余 \(k+2\) 次幂
+使用矩界。多出的 \(\sqrt{(k+1)(k+2)}\) 可吸收在绝对常数的 \(k+1\) 次幂中。
+下文可统一增大 \(A_k\) 定义中的绝对常数。
+
+对 \(k\ge1\)，将 \(w_j^k\) 按相邻幂之差展开，只需对 \(j\le p_0\) 求和。
+交换求和次序得到
+\[
+ \E w_J^k=\frac1q\sum_{j=1}^q\sum_{i=0}^{k-1}w_j^{k-1-i}w_{j-1}^i,
+ \qquad
+ \left|\E w_J^k-\frac kq\sum_{j=1}^q w_j^{k-1}\right|
+ \le\frac kq w_q^{k-1}.
+\]
+这里零次幂取一。每个内项介于 \(w_{j-1}^{k-1}\) 与 \(w_j^{k-1}\) 之间，
+故对 \(j\) 作望远镜求和即得误差界。为使界对所有 \(k\) 同时成立，
+利用 \(q\ge n/3\)、\(w_q\le C_*L\) 和 \(L^k/k!\le e^L\)，得到
+\[
+ \frac{k w_q^{k-1}}{q\,L^{k/2}\sqrt{k!}}
+ \le \frac{C_*^{k+1}}{n}\sqrt{\frac{L^k}{k!}}
+ \le C_*^{k+1}\frac{e^{L/2}}{n}.
+\]
+这里将 \(k\) 吸收进绝对常数的幂，并用到了 \(L\ge1\)。
+固定 \(\eta\) 后，只要 \(n\ge e^L\)，便有 \(e^{L/2}/n\le n^{-1/2}\)。
+因此适当增大式~\eqref{eq:rank-extra} 中的绝对常数，可使
+\(k w_q^{k-1}/q\le A_k n^{-1/2}\)，所需的 \(n\) 下界与 \(k\) 无关。
+特别有 \(\E w_J=1\)。又由定义 \(\E\tau_J=0\)。
+
+若 \(m\ge n/100\)，给定全部秩，将每个 \(V_{c_i}\) 展开为
+\(n\ind_{\{c_i\}}\) 与 \(-W\) 两项。任意 \(j\) 个指定的点质量同时命中给定标签
+的概率至多为 \(1/(q-b)_j\)。此处 \((x)_j\) 表示下降阶乘。
+由 \((q)_{b+j}\ge(q/e)^{b+j}\) 和 \((q)_b\le q^b\) 可知
+\(n^j/(q-b)_j\le 3^j e^{b+j}\)。
+故条件期望的逐项绝对值至多为 \(C_*^m\gamma^{-z}\)
+乘以全部 \(s+h\) 个坐标处的 \(1+W\) 的积。给定秩后，各坐标的平方积分
+可分离，每项二阶矩有绝对常数上界。再对秩取期望即得所需估计。
+以下设 \(m<n/100\)。
+
+\paragraph{无放回平均及辅助变量。}
+先证明一个无放回估计。设总体大小 \(N\ge n-m\)，
+\(X_1,\ldots,X_l\) 为均匀有序互异样本，\(l\le m\)。
+若 \(f_1,\ldots,f_l\) 中有指定的 \(u\) 个函数在总体上均值为零，则
+\begin{equation}\label{eq:rank-distinct}
+ \left|\E\prod_{i=1}^{l}f_i(X_i)\right|
+ \le C_*^m(m/n)^{u/2}\prod_{i=1}^{l}\|f_i\|_2,
+\end{equation}
+其中二范数取总体的均匀概率测度。零函数情形显然，其余情形先把每个
+函数的范数归一到一。期望等于
+\[
+ \frac1{(N)_l}[z_1\cdots z_l]
+ \prod_{x=1}^{N}\left(1+\sum_{i=1}^{l}z_i f_i(x)\right).
+\]
+对指定的零均值函数取半径 \((Nm)^{-1/2}\)，其余取 \(N^{-1}\)。
+写 \(u_x=\sum_i z_i f_i(x)\)，则
+\[
+ \sum_x\operatorname{Re}u_x\le m,\qquad
+ \sum_x|u_x|^2\le N\left(\frac{m}{\sqrt{Nm}}+\frac mN\right)^2\le4m .
+\]
+用 \(|1+u|\le\exp(\operatorname{Re}u+|u|^2/2)\) 及多元 Cauchy 系数界，
+再用 \((N)_l\ge(N/e)^l\)，就得到 \eqref{eq:rank-distinct}。
+
+另取独立辅助变量 \(Y\) 服从形状参数 \(a_0=q-b+1\)、速率一的
+Gamma 分布，置 \(Z=q/Y\)。由 Gamma 积分，
+\[
+ \E Z^j=\frac{q^j}{(q-b)_j}\quad(0\le j\le q-b).
+\]
+对 \(1\le j\le 2m\)，有
+\begin{equation}\label{eq:rank-gamma}
+ \|Z\|_j\le C_*,\qquad \|Z-1\|_j\le C_*\sqrt{m/n}.
+\end{equation}
+事实上 \(2j\le4m\)，且 \(q-b-4m\ge n/3-5m>n/4\)。
+所以此处所需的负矩全部存在，同一积分公式给出
+\(\|Y^{-1}\|_{2j}=((q-b)_{2j})^{-1/(2j)}\le4/n\)。
+对矩母函数 \(\E e^{t(Y-a_0)}=e^{-a_0t}(1-t)^{-a_0}\)，
+当 \(|t|\le1/2\) 时其对数至多 \(2a_0t^2\)。
+分别取 \(t=\pm\min\{v/(4a_0),1/2\}\) 得
+\(\PP(|Y-a_0|>v)\le2\exp[-c\min(v^2/a_0,v)]\)，其中 \(c>0\) 为绝对常数。
+对此尾界积分得到 \(\|Y-a_0\|_{2j}\le C_*(\sqrt{ja_0}+j)\)。
+对 \(|Z-1|\le (|Y-a_0|+b+1)/Y\) 应用 Cauchy--Schwarz 即得
+\eqref{eq:rank-gamma}。
+
+\paragraph{按对比坐标分块。}
+条件事件 \(\rho(B)\subseteq[q]\) 的概率为 \((q)_b/(n)_b\ge(3e)^{-b}\)。
+因此可在 \(B\) 的每个标签上附加活跃秩指示函数，按无条件的均匀秩双射
+求期望，最后乘以上述条件概率的倒数。
+
+固定对比坐标的标签值，按相同的标签分块。
+先给 \(B\) 及 \(H\) 中每个标签一个允许为空的块，再给其余出现的标签
+各一个非空外部块，记外部块数为 \(r\)。
+块大小 \(k\) 只计算其中的对比坐标数，故所有块大小之和为 \(s\)。
+记
+\[
+ F_k(j;Z)=(-w_j)^k+k(n/q)Z\ind_{\{j\le q\}}(-w_j)^{k-1}\quad(k\ge1),
+ \qquad F_0(j;Z)=1.
+\]
+对每个块定义函数
+\[
+ f(j;Z)=
+ \begin{cases}
+  \ind_{\{j\le q\}}(-w_j)^k,&\text{标签属于 }B,\\
+  \tau_j F_k(j;Z),&\text{标签属于 }H,\\
+  F_k(j;Z),&\text{外部块}.
+ \end{cases}
+\]
+给定全部秩后，先对 \(c_1,\ldots,c_s\) 平均，所得结果恰等于各块函数
+与全部普通坐标因子的乘积对同一个 \(Z\) 的期望，
+并在对秩平均时乘回条件概率的倒数。确实，每个块中至多允许一个点质量命中，
+且 \(B\) 内的块不能命中。对 \(a\) 个允许命中的不同块，各选一个位置时，
+所需的权重为 \(n^a/(q-b)_a\)，正好等于 \((n/q)^a\E Z^a\)。
+当 \(B\) 的类型条件不满足时，附加的指示使整个乘积为零。
+
+每个外部块和 \(H\) 块均有
+\begin{equation}\label{eq:rank-center}
+ |\E_J f(J;Z)|\le A_k(n^{-1/2}+|Z-1|).
+\end{equation}
+对 \(k\ge1\)，\(F_k\) 在零权秩上恒为零，故 \(\tau_j F_k(j;Z)=F_k(j;Z)\)。
+令 \(b_k=(k/q)\sum_{i=1}^q w_i^{k-1}\)。对这样的外部块或 \(H\) 块，
+\[
+ \E_J f(J;Z)=(-1)^k\bigl[(\E w_J^k-b_k)+(1-Z)b_k\bigr].
+\]
+第一项由前述望远镜估计控制。第二项的系数满足
+\[
+ 0\le b_k\le 3k\,\E(1+w_J)^{k-1}
+ \le 3k\,\|(1+w_J)^{k+1}\|_2 .
+\]
+因 \(3k\le3^{k+1}\)，在式~\eqref{eq:rank-extra} 中增大一次绝对常数，
+即可同时使 \(b_k\le A_k\) 及 \(|\E w_J^k-b_k|\le A_k n^{-1/2}\)。
+对 \(k=0\) 的 \(H\) 块用 \(\E\tau_J=0\)，从而得到~\eqref{eq:rank-center}。
+同理，由 \(|\tau_j|\le\gamma^{-1}\) 和各块函数的定义，每个块的二范数至多为
+\(A_k(1+Z)\gamma^{-\ind_{\{\text{该块属于 }H\}}}\)。
+
+现固定全部 \(s+h\) 个坐标值。称一个块被命中，若它的标签也出现在某个
+普通坐标中，对每个命中块，取按顺序第一个使用该标签的普通坐标作为
+见证坐标。令 \(I\) 为命中块的标签集合，\(t=|I|\)。
+未命中的外部块和 \(H\) 块合计为 \(P\)，则
+\[
+ P\ge r+z-t.
+\]
+对给定的坐标元组，这种分类及见证选择唯一。
+
+先给定所有普通坐标涉及的标签的秩，至多给定 \(h\) 个秩。
+未命中块的秩从其余秩中均匀无放回抽取。
+删去至多 \(h\le m\) 个秩后，任一函数的二范数至多变成原来的两倍，
+均值的变化至多为 \(C_*\sqrt{m/n}\) 乘原二范数，后者由
+Cauchy--Schwarz 估计删去部分即得。因此对上述 \(P\) 个块，
+\eqref{eq:rank-center} 中的均值界可改为
+\[
+ C_* A_k\gamma^{-\ind_{\{\text{该块属于 }H\}}}
+ \left((1+Z)\sqrt{m/n}+|Z-1|\right).
+\]
+把这 \(P\) 个函数分别拆成在剩余秩上的均值与零均值部分。
+若保留 \(P'\) 个零均值部分，则在全部未命中块上应用
+\eqref{eq:rank-distinct} 得到 \((m/n)^{P'/2}\)。
+由 \eqref{eq:rank-gamma} 及 Cauchy--Schwarz，
+对每个 \(0\le a\le P\) 有
+\[
+ \E_Z(1+Z)^{b+z+r}\left(\sqrt{m/n}+|Z-1|\right)^a
+ \le C_*^m(m/n)^{a/2}.
+\]
+取 \(a=P-P'\)，即可对其余均值项得到相应的增益。
+对每个被命中块，逐点用
+\[
+ |f(j;Z)|\le C_*^{k+1}(1+Z)(1+w_j)^k
+             \gamma^{-\ind_{\{\text{该块属于 }H\}}}
+\]
+估计，再将其见证坐标的绝对值放大到 \(1+w_j\)。
+把至多 \(2^P\) 个拆分项求和，并恢复对所有秩的平均。
+记全部块的标签集为 \(\mathcal D\)，各块大小为 \(k_x\)，
+非见证普通坐标的指标集为 \(J_0\)，相应标签为 \(y_j\)。则
+\begin{equation}\label{eq:rank-pointwise}
+ \begin{split}
+ |T| \le {}& C_*^m\gamma^{-z}(m/n)^{P/2}
+       \prod_{x\in \mathcal D\setminus I} A_{k_x}\\
+ &{}\cdot\E_\rho\left[
+       \prod_{x\in I}(1+W(x))^{k_x+1}
+       \prod_{j\in J_0}(1+W(y_j))\right].
+ \end{split}
+\end{equation}
+这里 \(\rho\) 已恢复为无条件的均匀秩双射。
+
+\paragraph{普通坐标及总平方和。}
+固定对比坐标、命中块及其见证坐标的分配。将
+\eqref{eq:rank-pointwise} 平方，利用 Jensen 不等式将平方移入秩期望。
+对 \(h-t\) 个非见证普通坐标的合法取值求和，在非负的上界中放宽到
+所有可能取值。对每个固定的 \(\rho\) 有
+\[
+ n^{-(h-t)}\sum_{(y_j)_{j\in J_0}}
+       \prod_{j\in J_0}(1+W(y_j))^2
+ =\bigl(\E(1+w_J)^2\bigr)^{h-t}\le C_*^{h-t}.
+\]
+对余下的命中块，秩互异，非负乘积的无放回均值至多是独立均值的
+\(n^t/(n)_t\le e^t\) 倍。由 \eqref{eq:rank-extra}，
+\[
+ \E_\rho\prod_{x\in I}(1+W(x))^{2k_x+2}
+ \le e^t\prod_{x\in I}A_{k_x}^2 .
+\]
+于是对合法的非见证普通坐标求和再除以 \(n^{h-t}\)，
+所得平方上界为
+\[
+ C_*^{2m}\gamma^{-2z}(m/n)^P L^s\prod_{x\in \mathcal D}k_x!.
+\]
+
+\paragraph{外部块的排序与重数。}
+固定外部块数 \(r\) 和命中块数 \(t\)。对 \(B,H\) 中的标签各固定一个次序，
+另把 \(r\) 个互异的外部标签临时编号为 \(1,\ldots,r\)。
+令 \(\mathcal K_r\) 为所有有序块大小向量 \(\mathbf k\) 的集合，
+其中前 \(b+z\) 个分量非负，后 \(r\) 个分量为正，分量和为 \(s\)。
+对每个恰有 \(t\) 个命中块的坐标元组 \(\mathbf y\)，每当一种外部标签编号
+给出向量 \(\mathbf k\)，就在 \(\Sigma_t(\mathbf k)\) 中计入一次
+\(n^{-(s+h)}|T(\mathbf y)|^2\)。
+于是外部块数为 \(r\)、命中块数为 \(t\) 的元组对 \(\|T\|_2^2\) 的贡献恰为
+\[
+ \frac{1}{r!}\sum_{\mathbf k\in\mathcal K_r}\Sigma_t(\mathbf k).
+\]
+事实上，每个原始元组都有 \(r!\) 种外部标签编号。这个重数要在所有有序
+大小向量合起来以后计算。例如两个外部块大小分别为 \(1,2\) 时，
+两种编号分别落在 \((1,2)\) 和 \((2,1)\) 两个次序中。
+
+现在把总和前的 \(1/r!\) 分配给每个求和项。给定 \(\mathbf k\)，
+选外部标签至多有 \(n^r\) 种方法，分配对比坐标有 \(s!/\prod_x k_x!\) 种方法。
+从 \(h\) 个普通坐标中选择 \(t\) 个见证位置，再单射到块中，
+至多有 \(2^h m^t\) 种方法。见证位置的标签由对应块确定。
+由见证选择的唯一性可逐类求平方和。设 \(P_0=\max\{0,r+z-t\}\)，
+则 \(P\ge P_0\)。因 \(m/n<1\)，用上段的平方估计并补入余下的
+\(n^{-(s+t)}\) 后得到
+\[
+ \begin{aligned}
+ \frac{\Sigma_t(\mathbf k)}{r!}
+ &\le C_*^{2m}\gamma^{-2z}L^s(m/n)^{P_0}
+       \frac{n^r\,2^h m^t}{n^{s+t}}\,
+       \frac{s!}{r!\prod_x k_x!}\prod_x k_x!\\
+ &\le C_*^{2m}\gamma^{-2z}L^s(m/n)^{s-r+t+P_0}
+ \le C_*^{2m}\gamma^{-2z}L^s(m/n)^{s+z}.
+ \end{aligned}
+\]
+这里用到了 \(s!/r!\le m^{s-r}\) 和 \(s-r+t+P_0\ge s+z\)。
+各块的阶乘恰好抵消。块大小向量的弱组合数以及 \(r,t\) 的选择数
+总计至多 \(C_*^m\)，故求和再开平方即得~\eqref{eq:rank}。
+\end{proof}
+
+\section{把随机计数按森林分组}\label{sec:forest}
+\subsection{位置集合给出的正交分解}
+设 $Y_T^{[r]}$ 是式~\eqref{eq:Y} 中所有行多项式总次数为 $r$ 的贡献，$Y_T^{[0]}=1$。展开式~\eqref{eq:row} 后，每项用到 $r$ 个不同的随机位置。给定使用的位置集合 $I\subseteq[n]\times[d]$，把该项看成这 $r$ 个坐标的函数。对每个坐标单独平均都得零。由于所有位置独立，不同 $I$ 给出的函数正交，即平方范数先在各 $I$ 内计算，再对 $I$ 求和。
+
+具体地，在一行选用 $r_x$ 个因子时，给定一个 $r_x$ 元位置集，该行张量是各因子的对称化平均乘 $\binom d{r_x}^{-1}$。给定各行的位置数，平方求和会收回一个 $\binom d{r_x}$，所以范数中每行的因子是 $\binom d{r_x}^{-1/2}$。
+下文会把零均值函数 $V_y$ 拆成两个非零均值函数。为避免误用正交性，先将整个 $r$ 阶分量等距地写在\textbf{按位置集编号的直和}
+\[
+ \mathcal H_r=\bigoplus_{|I|=r}L^2([n]^I),\qquad
+ \|(A_I)_I\|_{\mathcal H_r}^2=\sum_I\|A_I\|_2^2
+\]
+中。在这个空间内才做拆分、使用支持不交性并取三角不等式。拆分后的向量无需逐坐标中心化，也不把它们放回原概率空间中断言正交。
+
+\subsection{一项的组合数据}
+从本节起，\(r\) 表示总次数，\(m\) 表示所选的树边数。
+取式~\eqref{eq:poly} 中被选的树边，顶点集只含这些边的端点。
+它们构成无孤立点的有向森林 \(F\)，每个分量都是一棵外向有根树。
+允许 \(F\) 为空，此时 \(m=c=b=s=0\)，被动行另计。
+\begin{itemize}
+\item $m$ 为边数，$c$ 为分量数。在 $F$ 中出度为正的点称为父点，组成集合 $B_F$，$b=|B_F|$。出度为零的点称末端点，数目为 $s$。于是 $b+s=m+c$，$s\ge c$。
+\item 对 $v\in B_F$，令 $t_v$ 是它在 $F$ 中的子点数，$s_v$ 是其中末端点数。给它标记非负整数 $f_v$，表示另取 $f_v$ 个 $U$ 因子。行次数 $r_v=t_v+f_v$，行系数 $c_{t_v,f_v}$。
+\item 另取 $z$ 个被动行，其次数 $f_1',\ldots,f_z'$ 按非降序排列，均至少为 $D$。记
+\[
+ M_0=\prod_{a\ge D}\big|\{i:f_i'=a\}\big|!,\qquad
+ h=\sum_{v\in B_F}f_v+\sum_{i=1}^z f_i',\qquad r=m+h .
+\]
+被动行的纯数系数为 $c_{0,f_i'}$，尚有一个 $\tau$ 因子留在秩平均内。为简明，下面用 $r_x,f_x$ 遍历全部 $b+z$ 个抽象行，若是被动行则 $r_x=f_x=f_i'$。
+\end{itemize}
+末端点标签可以落在被动行上。父点和被动行的 \(b+z\) 个物理标签彼此不同。
+
+\subsection{全体树共用的类型集合}
+记 \(\mathbf f'=(f_i')_{i=1}^z\)。对给定的 \(n,r\)，
+令 \(\mathcal T_{n,r}\) 包含满足下列条件的类型 \((F,\mathbf f')\)。
+森林及各行数据如上，且
+\[
+ \begin{gathered}
+ m+h=r,\qquad m+c\le q,\qquad b+z\le n,\\
+ 1\le t_v\le\Delta,\quad r_v=t_v+f_v\le B_*,\quad
+ c_{t_v,f_v}\ne0\qquad(v\in B_F),\\
+ D\le f'_i\le B_*,\quad c_{0,f'_i}\ne0\qquad(1\le i\le z).
+ \end{gathered}
+\]
+把父点标记 \(f_v\) 作为 \(F\) 的一部分。
+\textbf{每个保方向、保标记的森林同构类只取一个代表}，
+每个被动行次数多重集只取其非降序列。这样定义的 \(\mathcal T_{n,r}\)
+与具体的树 \(T\) 无关。
+
+令 \(\Aut F\) 为保方向、保标记的自同构群。
+一次副本由 \(T\) 中的选边集和这些边的父点上的标记组成。
+从 \(F\) 到 \(T\) 的保方向单射把标记带到像上，\(T\) 本身无须预先带标记。
+两次单射给出同一副本当且仅当它们相差一个 \(\Aut F\) 中的元素。
+故副本数为
+\[
+ N_T(F)=\frac{\#\{\text{从 } F \text{ 到 } T \text{ 的保方向单射嵌入}\}}
+                    {|\Aut F|}.
+\]
+空森林有一个副本。若 \(T\) 中没有该类型的森林副本，取 \(N_T(F)=0\)。
+
+例如，在四点路 \(1\to2\to3\to4\) 中选首尾两条边，
+将两个父点分别标为 \(0,1\) 或 \(1,0\)，给出两个不同的副本。
+交换抽象森林的两条边可将一种标记安排变为另一种，故它们属同一个类型。
+固定一个代表后，因两个标记不同，\(|\Aut F|=1\)。
+两次保方向单射已给出 \(N_T(F)=2\)，无需再对两种标记顺序求和。
+
+\paragraph{按类型合并。}
+对任意阶数至多 \(q\)、每点至多有 \(\Delta\) 个子点的外向有根树 \(T\)，有精确分解
+\begin{equation}\label{eq:types}
+ Y_T^{[r]}=\sum_{(F,\mathbf f')\in\mathcal T_{n,r}}
+             N_T(F) Z_{F,\mathbf f'} .
+\end{equation}
+为验证此式，先固定一个带标记副本。由第~3~节的条件抽样公式，
+其父点到物理标签的映射是均匀单射 \(\psi:B_F\hookrightarrow[n]\)。
+给定它后，秩双射只需条件于这 \(b\) 个标签都活跃。
+末端点的像从其余活跃标签中无放回均匀抽取。
+由式~\eqref{eq:poly}，主行的系数只取决于所选子点数和附加标记，
+没有选中子点的行统一使用 \(1+\tau R\)。因此其余树点可直接在条件平均中消去。
+
+被动行从 \([n]\setminus\psi(B_F)\) 中选取互异标签，可与末端点的像重合。
+用有序单射枚举时，每一种选择被重复计算 \(M_0\) 次，恰对应同次数行的置换。
+除去这一重数，所得随机变量 \(Z_{F,\mathbf f'}\) 对同型的所有副本相同。
+下面的公式也为在某棵树中没有副本的类型定义了同一个随机变量。
+
+为明确归一化，记 $Q_F=B_F\sqcup[z]$，后 $z$ 个元素代表有序被动行。令 $\psi:Q_F\hookrightarrow[n]$ 是上述父点标号向被动行的单射延拓，对父点取 $\chi(v)=\psi(v)$，对末端点按上段抽取 $\chi(v)$。置
+\[
+ A_v=c_{t_v,f_v}\Sym\left(
+       \bigotimes_{u:\,(v,u)\in E(F)}V_{\chi(u)}
+                      \otimes U^{\otimes f_v}\right)\quad(v\in B_F),
+ \qquad
+ A_i=c_{0,f_i'}\tau(\psi(i))U^{\otimes f_i'}\quad(i\in[z]).
+\]
+则在 $\mathcal H_r$ 中，$Z_{F,\mathbf f'}$ 对应的第 $I$ 个分量恰为
+\begin{equation}\label{eq:component}
+ \frac{1}{(n)_b M_0}
+ \sum_{\psi\ \text{适配 } I}
+ \E_{\rho,\chi}\left[
+    \bigotimes_{x\in Q_F}\binom d{r_x}^{-1} A_x
+       \ \middle|\ \rho(\psi(B_F))\subseteq[q]\right].
+\end{equation}
+适配指 $I$ 在物理行 $\psi(x)$ 上恰有 $r_x$ 个位置，张量按这些位置放置。注意式中 $1/(n)_b$ 只平均主行。被动行的选取来自乘积展开，只有重数修正 $1/M_0$，并没有抽样概率分母。
+
+\subsection{森林副本的两种计数}
+对 \(r\ge1\)，有 \(|\mathcal T_{n,r}|\le C_*^r\)。
+事实上，\(F\) 至多有 \(2r\) 个顶点，把各分量及其子点任意排序，
+即可用长度至多 \(4r\) 的括号序列编码。再记录被动行数和所有行的整数标记，
+其总和为 \(O(r)\)，由弱组合数估计可知可能的编码至多有 \(C_*^r\) 种。
+
+一方面，先选分量根的像，再从父点到子点放置，得
+\[
+ N_T(F)|\Aut F|\le n^c\Delta^m .
+\]
+另一方面，选出 $s$ 个末端点在 $T$ 中的无序像集，按 $T$ 上预定顺序逐点向上追溯。每次到达已记录的顶点或所在分量的根就停止，只需记下本次新增的边数。这些数字的和为 $m$。由于每个非根点有唯一父点，这些信息能重建全部有向边。数字及附加标记至多有 $C_*^r$ 种。因此
+$N_T(F)\le C_*^r\binom ns\le C_*^r(n/r)^s$，最后用到 $r^s/s!\le e^r$。取两个上界的几何平均，
+\begin{equation}\label{eq:count}
+ \sup_T N_T(F)\sqrt{|\Aut F|}
+ \le C_*^r n^{c/2}\Delta^{m/2}(n/r)^{s/2}.
+\end{equation}
+这里及下文的上确界对所有阶数至多 $q$、每点至多 $\Delta$ 个子点的有根树取。空森林也满足此界。
+
+\section{统一的二范数估计}\label{sec:norm}
+设 $r\ge1$。下面的估计把组合计数和随机抵消放在一起。
+\begin{lemma}\label{lem:norm}
+对式~\eqref{eq:types} 中任一类型，
+\begin{equation}\label{eq:master}
+ \norm{Z_{F,\mathbf f'}}_2
+ \le C_*^r \sqrt{|\Aut F|}\,
+ n^{-c/2}(Lr/n)^{s/2}\, d^{-m/2}
+             (B_*/d)^{h/2}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+称 $F$ 中指向另一个父点的树边为内部边。先在各位置的直和内，对每条内部边的 $V_y=n\ind_{\{y\}}-W$ 选择一项。设在行 $v$ 有 $i_v$ 条保留点质量，$j_v$ 条取 $-W$，从而 $t_v=i_v+j_v+s_v$。写
+\[
+ k=\sum i_v,\qquad J=\sum j_v,\qquad k+J=m-s=b-c.
+\]
+在 $B_F$ 上只保留这 $k$ 条边，得到一个有向图 $K$，其中的孤立点也要保留。先给 $K$ 的每点标记 $s_v,j_v,f_v$，其自同构群大小记为 $a_K$。本证明中的被动行另行计数。
+
+固定全部父点及被动行的物理标签。保留的 $k$ 个点质量作用在不同位置上，合起来的二范数为 $n^{k/2}$。对剩余张量用引理~\ref{lem:rank}，其中 $B=\psi(B_F)$，$H$ 是被动行标签集，有 $s$ 个自由末端的 $V$，以及 $h+J$ 个普通因子 $U$ 或 $W$。引理中的总参数至多 $3r$，故这个剩余张量的范数至多
+\begin{equation}\label{eq:residual}
+ M=C_*^r\gamma^{-z}L^{s/2}(r/n)^{(s+z)/2}.
+\end{equation}
+尤其，应用此式时不能预先排除末端点与被动行重合的情形。
+
+\paragraph{行标号与行内对称化。}
+我们断言，这种内部边拆分对应的直和范数至多
+\begin{equation}\label{eq:mask}
+ C_*^r n^{(k-b+z)/2}M
+ \left(\frac{a_K}{M_0\prod_{v\in B_F}i_v!}\right)^{1/2}
+          \prod_{x}\binom d{r_x}^{-1/2}.
+\end{equation}
+为验证此界，先固定位置集 \(I\)。把用到的物理行按标签排好，
+在每行记录它是主行还是被动行。主行记录 \((s_v,j_v,f_v)\)
+以及放置点质量的位置，被动行记录其次数 \(f_i'\)。
+行的角色和点质量位置各至多有 \(2^r\) 种选法。
+记录中的整数有 \(O(r)\) 个，其和为 \(O(r)\)，
+故由弱组合数界，全部记录至多有 \(C_*^r\) 种。
+对不同记录的和用 Cauchy--Schwarz，平方范数中至多损失 \(C_*^r\)。
+
+固定同一记录，给每个点质量位置写上它所要求的目标物理标签。
+两种不同写法在某个相同位置要求不同的标签，因而相应张量的支持不交。
+这一步只在直和的第 \(I\) 个分量内、同一记录下使用。
+一种写法确定了 \(K\) 在主行上的带标记实现，包括孤立点。
+若有一个行单射实现这种写法，其他实现与它只相差 \(K\) 的保标记自同构
+和等次数被动行的置换，故共至多 \(a_K M_0\) 种。
+一旦单射确定，各保留边的目标互异，边到点质量位置的对应也唯一。
+所以对同一写法下的和用 Cauchy--Schwarz，在平方范数中至多再付出 \(a_K M_0\) 倍。
+
+在主行 \(v\) 的 \(r_v!\) 个等权排列中，指定 \(i_v\) 个互异目标各自的位置后，
+其余因子仍有 \((r_v-i_v)!\) 种排列，重复的因子也按原来的位置编号。
+因而每一种指定方式的权重为
+\[
+ \frac{(r_v-i_v)!}{r_v!}=\frac{1}{(r_v)_{i_v}}.
+\]
+对其余因子的排列取平均不会增大范数。记
+\[
+ D_1=\prod_{x\in Q_F}\binom d{r_x},\qquad
+ D_2=\prod_{v\in B_F}(r_v)_{i_v}.
+\]
+共有 \((n)_{b+z}\) 个行单射。对每个单射，有 \(D_1\) 种位置集，
+每种又有 \(D_2\) 种指定点质量的方式。由式~\eqref{eq:component}，
+每项在行系数之外带有权重 \(1/((n)_b M_0D_1D_2)\)。
+每项的张量范数在计入权重和行系数前至多为 \(n^{k/2}M\)。
+合并以上各步，并将行系数吸收入 \(C_*^r\)，平方范数至多为
+\[
+ C_*^r n^k M^2\,
+ \frac{a_K M_0(n)_{b+z}D_1D_2}{(n)_b^2 M_0^2 D_1^2 D_2^2}
+ = C_*^r n^k M^2\,
+ \frac{a_K (n)_{b+z}}{(n)_b^2M_0D_1D_2}.
+\]
+结合 \((n)_{b+z}/(n)_b^2\le e^b n^{z-b}\) 和
+\((r_v)_{i_v}\ge i_v!\)，开平方即得~\eqref{eq:mask}。
+
+\paragraph{恢复原森林的自同构因子。}
+我们证明稍强的估计
+\begin{equation}\label{eq:aut}
+ a_K\prod_{v\in B_F}s_v!
+ \le \binom bJ |\Aut F|\,\frac{J!}{\prod_{v\in B_F} j_v!}.
+\end{equation}
+令 \(G=\Aut K\)，故 \(|G|=a_K\)。先恢复被删内部边的终点集，
+再恢复这些终点各自的父点。
+
+\textbf{固定终点集。}
+记被删的 \(J\) 条内部边的终点集为 \(S\subseteq B_F\)。
+每个点在 \(F\) 中至多有一条入边，故 \(|S|=J\)。
+令 \(G_S=\{g\in G:g(S)=S\}\) 为集合稳定子。
+由轨道与稳定子公式，\([G:G_S]\) 等于 \(S\) 的轨道大小，
+至多为 \(\binom bJ\)。此处允许置换 \(S\) 内的点。
+
+\textbf{固定父点分配。}
+令 \(p:S\to B_F\) 把每个终点映到它原来的父点，
+则 \(|p^{-1}(v)|=j_v\)。对 \(g\in G_S\) 定义
+\[
+ (g\cdot p)(u)=g\bigl(p(g^{-1}u)\bigr),\qquad u\in S .
+\]
+由于 \(j_v\) 是 \(K\) 的标记，
+\(|(g\cdot p)^{-1}(v)|=j_{g^{-1}v}=j_v\)。
+因此 \(p\) 的轨道包含在具有这些指定纤维大小的全部分配中。
+若 \(G_{S,p}\) 为保持 \(p\) 的子群，则
+\[
+ [G_S:G_{S,p}]\le\frac{J!}{\prod_v j_v!}.
+\]
+对 \(g\in G_{S,p}\) 有 \(p(gu)=g(p(u))\)，所以补回被删内部边后，
+\(g\) 仍保持所有内部边。又因 \(s_{gv}=s_v\)，可将 \(v\) 下的末端子点
+任意双射到 \(gv\) 下的末端子点。各父点的选择彼此独立，故每个 \(g\)
+给出 \(\prod_v s_v!\) 个不同的 \(F\) 的保标记自同构。
+于是 \(|G_{S,p}|\prod_v s_v!\le|\Aut F|\)。
+将它与两个指数界相乘即得~\eqref{eq:aut}。
+下文用 \(\binom bJ\le2^b\le2^r\) 将第一步的代价吸收到 \(C_*^r\) 中。
+
+\paragraph{合并估计。}
+用 $(d)_a\ge(d/e)^a$ 及多项式系数界
+$r_v!\le4^{r_v}i_v!j_v!s_v!f_v!$，得到
+\[
+ \prod_x\binom d{r_x}^{-1/2}
+ \le C_*^r d^{-m/2}(B_*/d)^{h/2}
+      \prod_{v\in B_F}\sqrt{i_v!j_v!s_v!}.
+\]
+此处对所有行用 $f_x!\le B_*^{f_x}$。将此式及~\eqref{eq:aut}、\eqref{eq:residual} 代入~\eqref{eq:mask}，由 $k-b=-c-J$ 得到式~\eqref{eq:master} 右边再乘
+\[
+ \gamma^{-z}\left(\frac{J!}{n^J}\right)^{1/2}
+             \left(\frac{r^z}{M_0}\right)^{1/2}.
+\]
+因 $J\le n$，中间因子至多为一。$z!/M_0$ 是被动行次数序列的不同排列数，至多为 $2^r$，并且 $r^z/z!\le e^r$。最后 $\gamma^{-z}\le e^{Dz}\le e^r$。这些以及内部边拆分的至多 $2^m$ 种选择都可吸收入 $C_*^r$，证明完毕。
+\end{proof}
+
+将引理~\ref{lem:norm} 与式~\eqref{eq:count} 相乘，再用 $s\le m$、$B_*\le C_*\Delta L$、$m+h=r$ 以及类型数上界，可得
+\begin{equation}\label{eq:tail}
+ \E_X\sup_T|Y_T^{[r]}|
+ \le \sum_{(F,\mathbf f')\in\mathcal T_{n,r}}
+       \sup_T N_T(F)\norm{Z_{F,\mathbf f'}}_2
+ \le \left(C_*\sqrt{\Delta L/d}\right)^r,\qquad r\ge1.
+\end{equation}
+正是因为同类型副本使用同一个随机函数，才可以先对树取上确界，右端没有树的总数这一因子。所有常数均为绝对常数。
+
+\section{在固定阶只留下有向路}
+\subsection{没有已选边的项}
+固定 $r\ge1$，先考虑 $F$ 为空的情形。此时 $z\ge1$，$r=h\ge Dz\ge3z$。我们证明
+\begin{equation}\label{eq:passzero}
+ \norm{Z_{\varnothing,\mathbf f'}}_2=o(1).
+\end{equation}
+本节的固定阶估计允许常数依赖 $r,d,\Delta,\eta$。固定 $z$ 个物理行和一组使用的格子，系数张量除去固定有界因子后为
+\[
+ \E_\rho\left[\prod_{x\in H}\tau(x)\prod_{i=1}^r U(y_i)\right],
+ \qquad |H|=z .
+\]
+把不在 $H$ 中的坐标值按相等分为 $u$ 个非空块，其中 $v$ 个为单点块。先给定 $H$ 和所有非单点块的秩。在余下的秩总体上，$U$ 的均值为 $O(1/n)$，且 $U,\tau$ 均有与 $n$ 无关的上界。把每个单点块因子拆成均值和零均值部分，由~\eqref{eq:rank-distinct}（取其中 $m=2r$）知张量在该类坐标上的值为 $O(n^{-v/2})$。这样的坐标在均匀乘积测度下占 $O(n^{u-r})$。行和格子集合的选择数至多 $O(n^z)$，固定集合内的分配及分块方法数为常数。由正交性，平方范数为各类 $O(n^{z+u-r-v})$ 之和。因 $u-v\le r/2$、$z\le r/3$，各项至多为 $O(n^{-r/6})$。这就证明了~\eqref{eq:passzero}。
+
+\subsection{非空森林}
+仍固定 $r$。式~\eqref{eq:master} 给出 $\norm{Z_{F,\mathbf f'}}_2=O(n^{-(c+s)/2})$。若 $s>c$，用 $N_T(F)\le n^c\Delta^m$ 即知其贡献对所有树一致趋于零。若 $s=c>0$，每个分量恰有一个末端点，因而是有向路。此时对 $N=|T|$ 一致地有
+\begin{equation}\label{eq:paths}
+ N_T(F)=\frac{N^c}{|\Aut F|}+O(n^{c-1}).
+\end{equation}
+确实，一条给定长度 $\ell$ 的有向路由其末端确定，只有深度小于 $\ell$ 的顶点不能作末端，这样的点至多 $1+\Delta+\cdots+\Delta^{\ell-1}$ 个。逐条放置时，与此前已放的有限条路相交的选择也只有有界多个，因为候选末端必在某个已放点以下至多 $\ell$ 层。因此带编号嵌入数为 $N^c+O(n^{c-1})$。除以带标记自同构数即得所需结果。
+
+\section{共用的多项式与同时嵌入}
+对充分大的 \(n\)、\(r\ge1\) 和 \(w\in\mathbb C\)，在式~\eqref{eq:types}
+的公共类型集合 \(\mathcal T_{n,r}\) 中保留 \(s=c>0\) 的类型。
+用同一组物理随机变量 \(X\) 定义
+\[
+ P_{n,r}(w)=
+ \sum_{\substack{(F,\mathbf f')\in\mathcal T_{n,r}\\s=c>0}}
+ \frac{n^c w^c}{|\Aut F|}Z_{F,\mathbf f'},\qquad
+ P_n(w)=1+\sum_{r=1}^{nd}P_{n,r}(w).
+\]
+即使某棵树上 \(N_T(F)=0\)，该类型仍列入多项式。
+对每个固定的 \(r\)，式~\eqref{eq:paths} 的误差界对所有树一致成立。
+由上一节的估计和有限个类型的三角不等式，有
+\begin{equation}\label{eq:low}
+ \E_X\sup_T\big|Y_T^{[r]}-P_{n,r}(|T|/n)\big|\ \longrightarrow\ 0 .
+\end{equation}
+特别地，式~\eqref{eq:paths} 中的 $O(n^{c-1})$ 误差乘上 $O(n^{-c})$ 的二范数后为 $O(n^{-1})$。这里 $P_n$ 不依赖选取哪棵树，且 $P_n(0)=1$。
+
+为应用解析函数的系数估计，以下所有 $|w|\le2$ 上的上确界都在闭复圆盘上取。对所有阶的 $P_{n,r}$ 需要一个统一可求和的界。若 $F$ 由 $c$ 条带标记有向路组成，则
+\[
+ c!/|\Aut F|\le C_*^r .
+\]
+左边是将这些分量排成序列的不同方式数，因为有向路本身没有非平凡自同构。各路长度是 $m$ 的有序分拆，各点标记总和至多 $r$，故此界成立。又有 $r^c/c!\le e^r$。在 $|w|\le2$ 上，式~\eqref{eq:master} 乘以 $n^c |w|^c/|\Aut F|$ 后，利用 $s=c$，得到
+\[
+ C_*^r \left(\frac{r^c}{|\Aut F|}\right)^{1/2}
+        L^{c/2} d^{-m/2}(B_*/d)^{h/2}.
+\]
+这对每一项的上确界的期望也成立，因为 $w$ 仅出现于单项式 $w^c$。对类型求和，得到
+\begin{equation}\label{eq:ptail}
+ \E_X\sup_{|w|\le2}|P_{n,r}(w)|\le
+        \left(C_*\sqrt{\Delta L/d}\right)^r .
+\end{equation}
+取命题~\ref{prop:out} 的绝对常数 $A$ 足够大，使式~\eqref{eq:tail}、\eqref{eq:ptail} 的几何比均至多 $1/4$。这一步不依赖于 $\eta$ 及 $\Delta$。于是
+\begin{align}
+ &\E_X\sup_{|w|\le2}|P_n(w)|\le2,\label{eq:bounded}\\
+ &\E_X E_n\longrightarrow0,\qquad
+ E_n:=\sup_T|Y_T-P_n(|T|/n)|. \label{eq:uniform}
+\end{align}
+为证第二式，先对前 $r_0$ 阶应用~\eqref{eq:low}，其余项的总误差期望至多 $2\sum_{r>r_0}4^{-r}$，再令 $r_0\to\infty$。
+
+\begin{proof}[命题~\ref{prop:out} 的最后一步]
+取非退化闭区间
+\[
+ I_\eta=[1-7\eta/8,\,1-5\eta/8]\subset (1-\eta,1-\eta/2).
+\]
+对每个固定 $M\ge1$，存在 $\delta=\delta(M,\eta)>0$，使得每个满足 $P(0)=1$ 及 $\sup_{|w|\le2}|P(w)|\le M$ 的多项式都满足
+\begin{equation}\label{eq:nonzero}
+ \max_{t\in I_\eta}|P(t)|\ge\delta .
+\end{equation}
+否则有一列这样的多项式在 $I_\eta$ 上一致趋于零。由 Cauchy 系数估计，第 $j$ 次系数的绝对值至多为 $M2^{-j}$。对各系数依次取收敛子列，再取对角子列，所得多项式在 $|w|\le 3/2$ 上一致收敛到一个解析函数，其常数项为一，却在 $I_\eta$ 上恒为零，违反解析函数恒等定理。同一系数界给出 $[0,1]$ 上的导数上界 $\sum_{j\ge1}jM2^{-j}=2M$。
+
+如果有一棵阶数至多 $\lfloor(1-\eta)n\rfloor$ 的目标树未嵌入，从它的任一无子点顶点接出一条朝外的路径，即可得到每个整数阶
+\[
+ \lfloor(1-\eta)n\rfloor\le N\le q
+\]
+的一棵未嵌入树。接出的路径不改变原来的根，每点仍至多有 $\Delta$ 个子点。故由式~\eqref{eq:Y} 的非零性结论和式~\eqref{eq:uniform} 中的定义，对所有这些 $N$ 同时有 $|P_n(N/n)|\le E_n$。在 $\sup_{|w|\le2}|P_n(w)|\le M$ 时，每个 $t\in I_\eta$ 与上述某个 $N/n$ 距离至多 $1/n$，因而 $\max_{I_\eta}|P_n|\le E_n+2M/n$。
+
+先固定 $M$，取 $n$ 足够大使 $2M/n<\delta/2$。由~\eqref{eq:nonzero}、\eqref{eq:bounded} 和 Markov 不等式，失败概率至多
+\[
+ 2/M+\PP(E_n\ge\delta/2).
+\]
+由~\eqref{eq:uniform}，先令 $n\to\infty$ 再令 $M\to\infty$，得到失败概率趋于零。命题~\ref{prop:out} 成立，从而定理~\ref{thm:main} 得证。
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{AKS}
+Alon, N., Krivelevich, M. and Sudakov, B. (2007).
+\href{https://people.math.ethz.ch/~sudakovb/embedding-trees.pdf\#page=14}{Embedding nearly-spanning bounded degree trees}.
+\emph{Combinatorica} \textbf{27}(6), 629--644.
+\bibitem{Mont}
+Montgomery, R. (2014).
+\href{https://arxiv.org/pdf/1405.6560\#page=3}{Sharp threshold for embedding combs and other spanning trees in random graphs}.
+arXiv:1405.6560.
+\end{thebibliography}
+\end{document}
