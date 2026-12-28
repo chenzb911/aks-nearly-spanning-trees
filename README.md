@@ -1,33 +1,38 @@
-# 稀疏随机图同时包含所有近生成有界度树
+# Universality of sparse random graphs for nearly spanning trees of bounded degree
 
-[阅读论文（PDF）](paper/aks-nearly-spanning-trees.pdf) · [LaTeX 源码](paper/aks-nearly-spanning-trees.tex)
+[Read the paper (PDF)](paper/aks-nearly-spanning-trees.pdf) · [LaTeX source](paper/aks-nearly-spanning-trees.tex)
 
 **Dongxiu Cai, Zhengbo Chen and Xiao-Dong Zhang**
 
-School of Mathematical Sciences, MOE-LSC, SHL-MAC, Shanghai Jiao Tong University, 800 Dongchuan Road, Shanghai 200240, P.R. China
+School of Mathematical Sciences, MOE-LSC, SHL-MAC<br>
+Shanghai Jiao Tong University, 800 Dongchuan Road, Shanghai 200240, P.R. China
 
-通讯作者为 Xiao-Dong Zhang（[xiaodong@sjtu.edu.cn](mailto:xiaodong@sjtu.edu.cn)）。
+Correspondence to [Xiao-Dong Zhang](mailto:xiaodong@sjtu.edu.cn).
 
-这份中文手稿给出 Alon、Krivelevich 和 Sudakov 关于随机图中近生成树普适性问题的候选证明。
+## Main result
 
-## 主要结论
+This manuscript proposes a proof of the Alon–Krivelevich–Sudakov conjecture on nearly spanning trees in random graphs.
 
-存在绝对常数 $C>0$，使得对任意固定的整数 $\Delta\ge 2$ 和固定的实数 $0<\varepsilon<1/2$，只要
+There is an absolute constant $C>0$ such that for every fixed integer $\Delta\ge 2$ and every fixed $0<\varepsilon<1/2$, if
 
 $$
-np\ge C\Delta\log(1/\varepsilon),
+np \ge C\Delta\log(1/\varepsilon),
 $$
 
-当 $n\to\infty$ 时，以概率趋于一，同一张 $G(n,p)$ 同时包含所有顶点数至多 $\lfloor(1-\varepsilon)n\rfloor$、最大度至多 $\Delta$ 的树。每棵树可选用各自的嵌入。
+then, with probability tending to one as $n\to\infty$, the same random graph $G(n,p)$ contains every tree on at most $\lfloor(1-\varepsilon)n\rfloor$ vertices with maximum degree at most $\Delta$. Different trees may use different embeddings.
 
-## 编译
+## Proof outline
 
-使用含有 CTeX 和 Fandol 字体的 TeX Live，在仓库根目录执行
+The argument first passes to a random digraph in which each vertex chooses a fixed number of outgoing arcs. It groups signed embedding counts by directed forest type. At each fixed degree, only unions of directed paths contribute to the leading term. This gives one random polynomial that approximates the counts for all target trees. A missing tree could be extended to a missing tree of every order in an interval, forcing that polynomial to be small throughout a fine grid. A uniform bound on a complex disk and the identity theorem for analytic functions show that the probability of this event tends to zero.
+
+## Build the paper
+
+Use a TeX distribution with pdfLaTeX and the Latin Modern fonts. From the repository root, run
 
 ```sh
 cd paper
-xelatex -halt-on-error aks-nearly-spanning-trees.tex
-xelatex -halt-on-error aks-nearly-spanning-trees.tex
+pdflatex -halt-on-error aks-nearly-spanning-trees.tex
+pdflatex -halt-on-error aks-nearly-spanning-trees.tex
 ```
 
-源码已包含参考文献，无需另行运行 BibTeX。
+The source includes the bibliography. The second pass resolves the cross-references.
